@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PeopleDetect Pro — Dashboard</title>
+    
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Bootstrap & Custom CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+                <div class="brand-icon"><i class="fa-solid fa-user-shield"></i></div>
+                <div class="d-flex flex-column">
+                    <span class="fw-bold tracking-tight">PeopleDetect<span class="text-primary">Pro</span></span>
+                    <span class="brand-subtitle">AI Surveillance Dashboard</span>
+                </div>
+            </a>
+            <div class="ms-auto d-flex align-items-center gap-3">
+                <div class="status-indicator">
+                    <span class="pulsing-dot"></span>
+                    <span class="text-success fw-semibold small">System Online</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container-fluid px-4 main-layout">
+        <div class="row g-4 h-100">
+            
+            <!-- LEFT COLUMN: Video Feed -->
+            <div class="col-lg-9 d-flex flex-column">
+                <!-- Quick Stats Row -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <div class="stat-card">
+                            <div class="icon-box bg-blue-light text-primary"><i class="fa-solid fa-users"></i></div>
+                            <div>
+                                <div class="label">Unique Faces</div>
+                                <div class="value" id="unique-count-top">0</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-card">
+                            <div class="icon-box bg-green-light text-success"><i class="fa-solid fa-clock"></i></div>
+                            <div>
+                                <div class="label">System Uptime</div>
+                                <div class="value" id="timer-value">0m 0s</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-card">
+                            <div class="icon-box bg-purple-light text-purple"><i class="fa-solid fa-video"></i></div>
+                            <div>
+                                <div class="label">Camera Source</div>
+                                <div class="value">Default (ID:0)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Video Player -->
+                <div class="card dashboard-card flex-grow-1 video-card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0 fw-semibold"><i class="fa-solid fa-eye me-2 text-secondary"></i>Live Feed</h6>
+                        <span class="badge bg-danger live-badge"><i class="fa-solid fa-circle fa-2xs me-1"></i> LIVE</span>
+                    </div>
+                    <div class="card-body p-0 position-relative video-wrapper">
+                        <img id="video-stream" src="{{ url_for('video_feed') }}" alt="Live Stream">
+                        <div class="video-overlay">
+                            <div class="overlay-text">PROCESSING</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: Sidebar Data -->
+            <div class="col-lg-3">
+                <div class="d-flex flex-column gap-3 h-100">
+                    
+                    <!-- Detected Faces Grid -->
+                    <div class="card dashboard-card flex-fill" style="min-height: 300px;">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0 fw-semibold">Unique Faces</h6>
+                            <span class="badge bg-primary rounded-pill" id="unique-count">0</span>
+                        </div>
+                        <div class="card-body p-2 scrollable-y" id="thumbnails-container">
+                            <div id="thumbnails" class="thumbnails-grid"></div>
+                            <div id="empty-state-faces" class="text-center text-muted py-4 small">
+                                No faces detected yet.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Activity Log -->
+                    <div class="card dashboard-card flex-fill" style="min-height: 250px;">
+                        <div class="card-header">
+                            <h6 class="mb-0 fw-semibold">Activity Log</h6>
+                        </div>
+                        <div class="card-body p-0 scrollable-y">
+                            <div id="activity-list" class="list-group list-group-flush"></div>
+                        </div>
+                    </div>
+
+                    <!-- Controls -->
+                    <div class="card dashboard-card">
+                        <div class="card-body">
+                            <h6 class="card-title fw-semibold mb-3">Actions</h6>
+                            <div class="d-grid gap-2">
+                                <button id="btn-clear" class="btn btn-light border btn-sm fw-medium">
+                                    <i class="fa-solid fa-trash me-2 text-muted"></i>Clear History
+                                </button>
+                                <button id="btn-debug" class="btn btn-outline-primary btn-sm fw-medium">
+                                    <i class="fa-solid fa-bug me-2"></i>Debug Logs
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-3 mt-4 text-muted small">
+        <span class="opacity-75">Powered by Flask & OpenCV • Design by Ridzidev</span>
+    </footer>
+
+    <!-- Detail Modal -->
+    <div class="modal fade" id="thumbModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-body text-center p-4">
+                    <img id="modal-img" src="" class="img-fluid rounded-3 mb-3 shadow-sm" style="width:100%; max-height:300px; object-fit:cover;">
+                    <h5 class="fw-bold mb-1">Person Attributes</h5>
+                    <div id="modal-meta" class="d-flex justify-content-center gap-2 mt-2 flex-wrap"></div>
+                </div>
+                <div class="modal-footer border-0 pt-0 justify-content-center">
+                    <button type="button" class="btn btn-light btn-sm px-4" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // --- Helper Functions ---
+        function createBadge(text, colorClass) {
+            const span = document.createElement('span');
+            span.className = `badge ${colorClass} fw-normal`;
+            span.textContent = text;
+            return span;
+        }
+
+        // --- Data Fetching ---
+        async function fetchCounts(){
+            try {
+                const res = await fetch('/count');
+                const data = await res.json();
+                document.getElementById('unique-count').textContent = data.count;
+                document.getElementById('unique-count-top').textContent = data.count;
+            } catch(e) { console.error(e); }
+        }
+
+        async function fetchUptime(){
+            try {
+                const res = await fetch('/uptime');
+                const data = await res.json();
+                const seconds = data.uptime_seconds;
+                const mins = Math.floor(seconds/60);
+                const secs = seconds%60;
+                document.getElementById('timer-value').textContent = `${mins}m ${secs}s`;
+            } catch(e) { console.error(e); }
+        }
+
+        async function fetchThumbnails(){
+            try {
+                const res = await fetch('/unique_faces');
+                const data = await res.json();
+                
+                const grid = document.getElementById('thumbnails');
+                const activityList = document.getElementById('activity-list');
+                const emptyState = document.getElementById('empty-state-faces');
+
+                if(data.faces.length > 0) emptyState.style.display = 'none';
+
+                // Clear current (In a real app, you'd diff this to avoid flickering, 
+                // but for this fix, we will just rebuild carefully)
+                grid.innerHTML = '';
+                activityList.innerHTML = '';
+
+                // Reverse to show newest first
+                const reversedFaces = [...data.faces].reverse();
+
+                reversedFaces.forEach((item, idx) => {
+                    // 1. Create Thumbnail Card
+                    const col = document.createElement('div');
+                    col.className = 'thumb-item';
+                    
+                    const img = document.createElement('img');
+                    img.src = 'data:image/jpeg;base64,' + item.image;
+                    
+                    // Click to view details
+                    col.addEventListener('click', () => {
+                        document.getElementById('modal-img').src = img.src;
+                        const metaContainer = document.getElementById('modal-meta');
+                        metaContainer.innerHTML = '';
+                        
+                        if(item.age) metaContainer.appendChild(createBadge(item.age + ' yrs', 'bg-secondary'));
+                        if(item.gender) metaContainer.appendChild(createBadge(item.gender, 'bg-info text-dark'));
+                        if(item.emotion) metaContainer.appendChild(createBadge(item.emotion, 'bg-success'));
+                        
+                        new bootstrap.Modal(document.getElementById('thumbModal')).show();
+                    });
+
+                    col.appendChild(img);
+                    grid.appendChild(col);
+
+                    // 2. Create Activity Row
+                    const li = document.createElement('div');
+                    li.className = 'list-group-item list-group-item-action d-flex gap-3 py-3';
+                    li.innerHTML = `
+                        <img src="data:image/jpeg;base64,${item.image}" class="rounded-circle" width="32" height="32" style="object-fit:cover;">
+                        <div class="d-flex gap-2 w-100 justify-content-between">
+                            <div>
+                                <h6 class="mb-0 small fw-bold">Person Detected</h6>
+                                <p class="mb-0 opacity-75 small-xs">
+                                    ${item.gender || 'Unknown'} • ${item.age ? item.age + 'y' : '?'} 
+                                </p>
+                            </div>
+                            <small class="opacity-50 text-nowrap small-xs">Just now</small>
+                        </div>
+                    `;
+                    activityList.appendChild(li);
+                });
+
+            } catch(e) { console.error(e); }
+        }
+
+        // --- Event Listeners ---
+        document.getElementById('btn-clear')?.addEventListener('click', () => {
+            alert('Clearing data requires a server endpoint. Restart the Flask app to clear.');
+        });
+
+        document.getElementById('btn-debug')?.addEventListener('click', async () => {
+            const r = await fetch('/debug_matches');
+            const j = await r.json();
+            console.log(j);
+            alert('Debug info logged to browser console.');
+        });
+
+        // --- Loop ---
+        async function updateDashboard(){
+            await Promise.all([fetchCounts(), fetchThumbnails(), fetchUptime()]);
+        }
+
+        setInterval(updateDashboard, 1500); // Slightly slower update to reduce flicker
+        updateDashboard();
+    </script>
+</body>
+</html>
